@@ -5,7 +5,7 @@ import folium
 from streamlit_folium import st_folium
 
 url = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Location.csv"
-url2 = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Linear Acceleration.csv"
+url2 = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Acceleration.csv"
 df = pd.read_csv(url, sep=",")
 df2 = pd.read_csv(url2, sep=",")
 
@@ -47,18 +47,33 @@ def step_count(df, acc_col='Linear Acceleration x (m/s^2)', time_col = 'Time (s)
     L = np.arange(1, int(N/2))
     f_max = freq[L][psd[L] == np.max(psd[L])][0]
     steps = f_max*np.max(t)
-    
+
     return steps
-    return psd
 
 df = addDistance(df)
+
+def step_length(df, df2):
+    l = df['total_distance'].max()
+    n = step_count(df2)
+    length = l / n
+    return length
+
 
 st.title('Matka')
 st.write("Keskinopeus on: ", df['Velocity (m/s)'].mean(), 'm/s' )
 st.write("Kokonaismatka on: ", df['total_distance'].max(), 'm')
 st.write("Askelmäärä: ", step_count(df2))
+st.write("Askelpituus: ", step_length(df, df2)) 
 st.line_chart(df, x = 'Time (s)', y = 'total_distance', x_label='Time', y_label='Distance')
 
+'''
+x = 'Linear Acceleration x (m/s^2)'
+df2['x_squared'] = df2[x] ** 2
+y = 'Time (s)'
+df2['Hz'] = 1 / df2[y]
+
+st.line_chart(df2, x = 'Hz', y='x_squared', x_label='Hz', y_label='(m/s^2)^2')
+'''
 lat1 = df['Latitude (°)'].mean()
 lon1 = df['Longitude (°)'].mean()
 
