@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import folium
 from streamlit_folium import st_folium
+import matplotlib.pyplot as plt
 
 url = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Location.csv"
 url2 = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Acceleration.csv"
@@ -33,9 +34,8 @@ def addDistance (df, lat_col='Latitude (°)', lon_col='Longitude (°)', time_col
 
     return df
 
-def step_count(df, acc_col='Linear Acceleration x (m/s^2)', time_col = 'Time (s)'):
-    # Askelmäärä
-    signal = df[acc_col]
+def step_count(df, acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time (s)'):
+    signal = df[acc_x]
     t = df[time_col]
     N = len(signal)
     dt = np.max(t)/N
@@ -58,6 +58,21 @@ def step_length(df, df2):
     length = l / n
     return length
 
+def tehospektri(acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time (s)'):
+    df = pd.read_csv(url2, sep=",")
+    signal = df[acc_x]
+    t = df[time_col]
+    N = len(signal)
+    dt = np.max(t)/N
+    X = np.fft.rfft(signal)
+    P = np.abs(X / N)**2
+    if N % 2 == 0:
+        P[1:-1] *= 2
+    else:
+        P[1:] *= 2
+    f = np.fft.rfftfreq(N, d=dt)
+    return f, P
+
 
 st.title('Matka')
 st.write("Keskinopeus on: ", df['Velocity (m/s)'].mean(), 'm/s' )
@@ -66,14 +81,14 @@ st.write("Askelmäärä: ", step_count(df2))
 st.write("Askelpituus: ", step_length(df, df2)) 
 st.line_chart(df, x = 'Time (s)', y = 'total_distance', x_label='Time', y_label='Distance')
 
-'''
-x = 'Linear Acceleration x (m/s^2)'
-df2['x_squared'] = df2[x] ** 2
-y = 'Time (s)'
-df2['Hz'] = 1 / df2[y]
+f, P = tehospektri()
+fig, ax = plt.subplots()
+ax.plot(f, P)
+ax.set_xlabel("Hz")
+ax.set_ylabel("Acceleration")
 
-st.line_chart(df2, x = 'Hz', y='x_squared', x_label='Hz', y_label='(m/s^2)^2')
-'''
+st.pyplot(fig)
+
 lat1 = df['Latitude (°)'].mean()
 lon1 = df['Longitude (°)'].mean()
 
