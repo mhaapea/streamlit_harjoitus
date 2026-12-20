@@ -81,6 +81,7 @@ def tehospektritiheys (df,acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time
 f_psd, S, df2 = tehospektritiheys(df2)
 fig, ax = plt.subplots()
 ax.plot(f_psd, S)
+ax.set_xlim(0, 5)
 ax.set_xlabel("Hz")
 ax.set_ylabel("(m/s^2)^2")
 ax.set_title("Kiihtyvyyden tehospektritiheys")
