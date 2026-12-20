@@ -4,6 +4,7 @@ import numpy as np
 import folium
 from streamlit_folium import st_folium
 import matplotlib.pyplot as plt
+from scipy.signal import periodogram
 
 url = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Location.csv"
 url2 = "https://raw.githubusercontent.com/mhaapea/streamlit_harjoitus/main/Acceleration.csv"
@@ -58,21 +59,24 @@ def step_length(df, df2):
     length = l / n
     return length
 
-def tehospektri(acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time (s)'):
-    df = pd.read_csv(url2, sep=",")
+def tehospektritiheys (df,acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time (s)'):
     signal = df[acc_x]
     t = df[time_col]
     N = len(signal)
-    dt = np.max(t)/N
-    X = np.fft.rfft(signal)
-    P = np.abs(X / N)**2
-    if N % 2 == 0:
-        P[1:-1] *= 2
-    else:
-        P[1:] *= 2
+    dt = np.mean(np.diff(t))
     f = np.fft.rfftfreq(N, d=dt)
-    return f, P
+    Y = np.fft.rfft(signal)
+    Y[f > 5] = 0
+    signal_filtered = np.fft.irfft(Y, N)
+    f_psd, S = periodogram(signal_filtered, dt)
 
+    return f_psd, S
+
+x, y = tehospektritiheys(df2)
+fig, ax = plt.subplots()
+ax.plot(x, y)
+ax.set_xlabel("Hz")
+ax.set_ylabel("Acceleration")
 
 st.title('Matka')
 st.write("Keskinopeus on: ", df['Velocity (m/s)'].mean(), 'm/s' )
@@ -80,12 +84,6 @@ st.write("Kokonaismatka on: ", df['total_distance'].max(), 'm')
 st.write("Askelmäärä: ", step_count(df2))
 st.write("Askelpituus: ", step_length(df, df2)) 
 st.line_chart(df, x = 'Time (s)', y = 'total_distance', x_label='Time', y_label='Distance')
-
-f, P = tehospektri()
-fig, ax = plt.subplots()
-ax.plot(f, P)
-ax.set_xlabel("Hz")
-ax.set_ylabel("Acceleration")
 
 st.pyplot(fig)
 
