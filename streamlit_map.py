@@ -67,15 +67,20 @@ def tehospektritiheys (df,acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time
     f = np.fft.rfftfreq(N, d=dt)
     Y = np.fft.rfft(signal)
     # alipäästösuodatus
-    Y[f > 5] = 0
+    Y[f > 1] = 0
     signal_filtered = np.fft.irfft(Y, N)
-    f_psd, S = periodogram(signal_filtered, dt)
+    f_psd, S = periodogram(signal_filtered, fs=1/dt)
 
-    return f_psd, S
+    # Lisätään suodatettu kiihtyvyys dataframeen kuvaajan luomiseksi
+    df = df.copy()
+    df['acceleration_filtered'] = signal_filtered
 
-x, y = tehospektritiheys(df2)
+    return f_psd, S, df
+
+# df2 saa acceleration_filtered kolumnin
+f_psd, S, df2 = tehospektritiheys(df2)
 fig, ax = plt.subplots()
-ax.plot(x, y)
+ax.plot(f_psd, S)
 ax.set_xlabel("Hz")
 ax.set_ylabel("(m/s^2)^2")
 ax.set_title("Kiihtyvyyden tehospektritiheys")
@@ -84,8 +89,10 @@ st.title('Matka')
 st.write("Keskinopeus on: ", df['Velocity (m/s)'].mean(), 'm/s' )
 st.write("Kokonaismatka on: ", df['total_distance'].max(), 'm')
 st.write("Askelmäärä: ", step_count(df2))
-st.write("Askelpituus: ", step_length(df, df2)) 
+st.write("Askelpituus: ", step_length(df, df2))
 st.line_chart(df, x = 'Time (s)', y = 'total_distance', x_label='Time', y_label='Distance')
+st.line_chart(df2, x = 'Time (s)', y = 'acceleration_filtered', x_label='Time', y_label='Acceleration (m/s²)')
+
 
 st.pyplot(fig)
 
