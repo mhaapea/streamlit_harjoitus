@@ -90,8 +90,9 @@ st.write("Keskinopeus on: ", df['Velocity (m/s)'].mean(), 'm/s' )
 st.write("Kokonaismatka on: ", df['total_distance'].max(), 'm')
 st.write("Askelmäärä: ", step_count(df2))
 st.write("Askelpituus: ", step_length(df, df2))
-st.line_chart(df, x = 'Time (s)', y = 'total_distance', x_label='Time', y_label='Distance')
-st.line_chart(df2, x = 'Time (s)', y = 'acceleration_filtered', x_label='Time', y_label='Acceleration (m/s²)')
+# Suodatetaan alkupäästä ei haluttua signaalia pois ilocilla
+st.line_chart(df.iloc[50:], x = 'Time (s)', y = 'total_distance', x_label='Time', y_label='Distance')
+st.line_chart(df2.iloc[50:], x = 'Time (s)', y = 'acceleration_filtered', x_label='Time', y_label='Acceleration (m/s²)')
 
 
 st.pyplot(fig)
