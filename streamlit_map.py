@@ -66,6 +66,7 @@ def tehospektritiheys (df,acc_x='Linear Acceleration x (m/s^2)',time_col = 'Time
     dt = np.mean(np.diff(t))
     f = np.fft.rfftfreq(N, d=dt)
     Y = np.fft.rfft(signal)
+    # alipäästösuodatus
     Y[f > 5] = 0
     signal_filtered = np.fft.irfft(Y, N)
     f_psd, S = periodogram(signal_filtered, dt)
@@ -76,7 +77,8 @@ x, y = tehospektritiheys(df2)
 fig, ax = plt.subplots()
 ax.plot(x, y)
 ax.set_xlabel("Hz")
-ax.set_ylabel("Acceleration")
+ax.set_ylabel("(m/s^2)^2")
+ax.set_title("Kiihtyvyyden tehospektritiheys")
 
 st.title('Matka')
 st.write("Keskinopeus on: ", df['Velocity (m/s)'].mean(), 'm/s' )
@@ -93,3 +95,5 @@ lon1 = df['Longitude (°)'].mean()
 my_map = folium.Map(location = [lat1, lon1],zoom_start=15) # keskipiste ja zoomi
 folium.PolyLine(df[['Latitude (°)', 'Longitude (°)']], color = 'blue', weight = 3.5,opacity = 1).add_to(my_map) # reitti
 st_map = st_folium(my_map, width = 900, height = 450)
+
+# streamlit run streamlit_map.py komentokehotteessa
